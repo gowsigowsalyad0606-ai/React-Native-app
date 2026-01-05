@@ -1,0 +1,27 @@
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#FF7A00;}
+	.st1{fill:#2ECC71;}
+	.st2{fill:#FFFFFF;}
+</style>
+<g id="Layer_1">
+	<!-- Main food bowl -->
+	<path class="st0" d="M256,120c-55.2,0-100,44.8-100,100v80c0,55.2,44.8,100,100,100s100-44.8,100-100v-80C356,164.8,311.2,120,256,120z
+		 M256,280c-22.1,0-40-17.9-40-40s17.9-40,40-40s40,17.9,40,40S278.1,280,256,280z"/>
+	
+	<!-- Smiling face eyes -->
+	<circle class="st2" cx="236" cy="240" r="8"/>
+	<circle class="st2" cx="276" cy="240" r="8"/>
+	
+	<!-- Smiling mouth -->
+	<path class="st2" d="M256,260c-8.3,0-15,6.7-15,15c0,4.1,1.7,7.8,4.4,10.6c2.7,2.7,6.4,4.4,10.6,4.4s7.8-1.7,10.6-4.4
+		c2.7-2.7,4.4-6.4,4.4-10.6C271,266.7,264.3,260,256,260z"/>
+	
+	<!-- Steam lines -->
+	<path class="st1" d="M216,160c0,0-8-12-4-20s12-8,12-8"/>
+	<path class="st1" d="M256,150c0,0-8-12-4-20s12-8,12-8"/>
+	<path class="st1" d="M296,160c0,0-8-12-4-20s12-8,12-8"/>
+</g>
+</svg>
