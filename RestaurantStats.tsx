@@ -22,7 +22,9 @@ const RestaurantStats = ({ navigation }: any) => {
         totalOrders: 0,
         todayOrders: 0,
         avgOrderValue: 0,
+        recentOrders: [],
     });
+    const [showHistory, setShowHistory] = useState(false);
 
     useEffect(() => {
         loadStats();
@@ -54,6 +56,15 @@ const RestaurantStats = ({ navigation }: any) => {
             </View>
         </View>
     );
+
+    const formatDate = (date: string) => {
+        return new Date(date).toLocaleDateString('en-IN', {
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    };
 
     return (
         <View style={styles.container}>
@@ -106,9 +117,52 @@ const RestaurantStats = ({ navigation }: any) => {
                         />
                     </View>
 
-                    <TouchableOpacity style={styles.payoutBtn} onPress={() => Alert.alert('Payouts', 'Payout history coming soon!')}>
-                        <Text style={styles.payoutBtnText}>View Payout History</Text>
+                    <TouchableOpacity
+                        style={styles.payoutBtn}
+                        onPress={() => setShowHistory(!showHistory)}
+                    >
+                        <Text style={styles.payoutBtnText}>
+                            {showHistory ? 'Hide Earnings History ▲' : 'View Earnings History ▼'}
+                        </Text>
                     </TouchableOpacity>
+
+                    {showHistory && (
+                        <View style={styles.historyContainer}>
+                            <Text style={styles.historyTitle}>Recent Earnings</Text>
+                            {stats.recentOrders && stats.recentOrders.length > 0 ? (
+                                stats.recentOrders.map((order: any, index: number) => (
+                                    <View key={index} style={styles.historyItem}>
+                                        <View style={styles.historyLeft}>
+                                            <Text style={styles.historyOrderId}>
+                                                Order #{order._id?.slice(-6)}
+                                            </Text>
+                                            <Text style={styles.historyDate}>
+                                                {formatDate(order.createdAt)}
+                                            </Text>
+                                        </View>
+                                        <View style={styles.historyRight}>
+                                            <Text style={styles.historyAmount}>
+                                                ₹{order.total?.toFixed(2)}
+                                            </Text>
+                                            <View style={[
+                                                styles.historyStatus,
+                                                { backgroundColor: order.status === 'delivered' ? '#2ECC7120' : '#F1C40F20' }
+                                            ]}>
+                                                <Text style={[
+                                                    styles.historyStatusText,
+                                                    { color: order.status === 'delivered' ? '#2ECC71' : '#F1C40F' }
+                                                ]}>
+                                                    {order.status?.toUpperCase()}
+                                                </Text>
+                                            </View>
+                                        </View>
+                                    </View>
+                                ))
+                            ) : (
+                                <Text style={styles.noHistory}>No order history yet</Text>
+                            )}
+                        </View>
+                    )}
                 </ScrollView>
             )}
         </View>
@@ -224,6 +278,68 @@ const styles = StyleSheet.create({
         color: '#FF7A00',
         fontSize: 16,
         fontWeight: 'bold',
+    },
+    historyContainer: {
+        backgroundColor: '#FFF',
+        borderRadius: 15,
+        padding: 15,
+        marginTop: 15,
+        elevation: 2,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 5,
+    },
+    historyTitle: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#333',
+        marginBottom: 15,
+    },
+    historyItem: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingVertical: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0F0F0',
+    },
+    historyLeft: {
+        flex: 1,
+    },
+    historyOrderId: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#333',
+    },
+    historyDate: {
+        fontSize: 12,
+        color: '#999',
+        marginTop: 2,
+    },
+    historyRight: {
+        alignItems: 'flex-end',
+    },
+    historyAmount: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#2ECC71',
+    },
+    historyStatus: {
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: 10,
+        marginTop: 4,
+    },
+    historyStatusText: {
+        fontSize: 10,
+        fontWeight: 'bold',
+    },
+    noHistory: {
+        fontSize: 14,
+        color: '#999',
+        textAlign: 'center',
+        padding: 20,
     },
 });
 

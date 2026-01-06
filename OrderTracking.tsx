@@ -16,6 +16,7 @@ import { RouteProp } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import api from './src/services/api';
 import { Colors, Spacing, BorderRadius } from './src/theme';
+import ReviewModal from './ReviewModal';
 
 type RootStackParamList = {
   OrderTracking: { orderId: string };
@@ -66,6 +67,8 @@ const OrderTracking: React.FC<OrderTrackingProps> = ({ navigation, route }) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [canReview, setCanReview] = useState(false);
 
   // Animation values
   const pulseAnim = useRef(new Animated.Value(1)).current;
@@ -377,6 +380,26 @@ const OrderTracking: React.FC<OrderTrackingProps> = ({ navigation, route }) => {
           <Text style={styles.contactText}>Cancel Order</Text>
         </TouchableOpacity>
       )}
+
+      {/* Review Button - Show for delivered orders */}
+      {order.status === 'delivered' && (
+        <TouchableOpacity
+          style={[styles.contactButton, { backgroundColor: '#2ECC71', marginTop: 10 }]}
+          onPress={() => setShowReviewModal(true)}
+        >
+          <Text style={styles.contactIcon}>⭐</Text>
+          <Text style={styles.contactText}>Rate Your Order</Text>
+        </TouchableOpacity>
+      )}
+
+      {/* Review Modal */}
+      <ReviewModal
+        visible={showReviewModal}
+        orderId={orderId}
+        restaurantName={order.restaurant?.name || order.restaurantName || 'Restaurant'}
+        onClose={() => setShowReviewModal(false)}
+        onSuccess={() => fetchOrderDetails()}
+      />
     </ScrollView>
   );
 };

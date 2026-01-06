@@ -541,6 +541,26 @@ class ApiService {
   }
 
   // ===================== Notification Endpoints =====================
+  async registerFcmToken(token: string) {
+    return await this.request('/notifications/register-token', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    });
+  }
+
+  async unregisterFcmToken() {
+    return await this.request('/notifications/unregister-token', {
+      method: 'POST',
+    });
+  }
+
+  async toggleNotifications(enabled: boolean) {
+    return await this.request('/notifications/settings', {
+      method: 'PATCH',
+      body: JSON.stringify({ enabled }),
+    });
+  }
+
   async getNotifications() {
     return await this.request('/notifications');
   }
@@ -548,6 +568,82 @@ class ApiService {
   async markNotificationRead(id: string) {
     return await this.request(`/notifications/${id}/read`, {
       method: 'PATCH',
+    });
+  }
+
+  // ===================== Delivery Partner Endpoints =====================
+  async getAvailableOrders() {
+    return await this.request('/delivery/available');
+  }
+
+  async getMyDeliveryTasks() {
+    return await this.request('/delivery/my-tasks');
+  }
+
+  async getDeliveryStats() {
+    return await this.request('/delivery/stats');
+  }
+
+  async getDeliveryHistory() {
+    return await this.request('/delivery/history');
+  }
+
+  async acceptDeliveryOrder(orderId: string) {
+    return await this.request(`/delivery/${orderId}/accept`, {
+      method: 'PATCH',
+    });
+  }
+
+  async pickupOrder(orderId: string) {
+    return await this.request(`/delivery/${orderId}/pickup`, {
+      method: 'PATCH',
+    });
+  }
+
+  async deliverOrder(orderId: string) {
+    return await this.request(`/delivery/${orderId}/deliver`, {
+      method: 'PATCH',
+    });
+  }
+
+  // ===================== Review Endpoints =====================
+  async submitReview(reviewData: {
+    orderId: string;
+    rating: number;
+    comment: string;
+    title?: string;
+    foodRating?: number;
+    deliveryRating?: number;
+  }) {
+    return await this.request('/reviews', {
+      method: 'POST',
+      body: JSON.stringify(reviewData),
+    });
+  }
+
+  async getRestaurantReviews(restaurantId: string, page: number = 1) {
+    return await this.request(`/reviews/restaurant/${restaurantId}?page=${page}`);
+  }
+
+  async getMyReviews() {
+    return await this.request('/reviews/my-reviews');
+  }
+
+  async canReviewOrder(orderId: string) {
+    return await this.request(`/reviews/can-review/${orderId}`);
+  }
+
+  async updateReview(reviewId: string, updateData: any) {
+    return await this.request(`/reviews/${reviewId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updateData),
+    });
+  }
+
+  async respondToReview(reviewId: string, response: string) {
+    return await this.request(`/reviews/${reviewId}/respond`, {
+      method: 'POST',
+      body: JSON.stringify({ text: response }),
     });
   }
 }

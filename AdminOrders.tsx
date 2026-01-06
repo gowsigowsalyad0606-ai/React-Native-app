@@ -51,6 +51,10 @@ interface Order {
   specialInstructions?: string;
   createdAt: string;
   updatedAt?: string;
+  deliveryPartnerId?: string; // Assigned rider
+  deliveryPartner?: {
+    name: string;
+  };
 }
 
 interface AdminOrdersProps {
@@ -79,7 +83,13 @@ const AdminOrders: React.FC<any> = ({ navigation, route }) => {
       const response = await api.getAdminOrders(userId ? { userId } : undefined);
 
       if (response.success && response.data) {
-        setOrders(response.data);
+        // Map deliveryPartnerId to deliveryPartner for cleaner access
+        const mappedOrders = response.data.map((order: any) => ({
+          ...order,
+          deliveryPartnerId: order.deliveryPartnerId?._id || order.deliveryPartnerId,
+          deliveryPartner: order.deliveryPartnerId?.name ? { name: order.deliveryPartnerId.name } : undefined,
+        }));
+        setOrders(mappedOrders);
       }
       else {
         // Sample orders for demonstration
@@ -187,7 +197,28 @@ const AdminOrders: React.FC<any> = ({ navigation, route }) => {
     loadOrders();
   };
 
-  const updateOrderStatus = async (orderId: string, newStatus: string) => {
+  const updateOrderStatus = async (orderId: string, newStatus: string, skipWarning = false) => {
+    // Find the order to check if it has an assigned rider
+    const order = orders.find(o => o._id === orderId);
+
+    // Show warning if order is assigned to a rider and admin is trying to change status
+    if (order?.deliveryPartnerId && !skipWarning) {
+      const riderName = order.deliveryPartner?.name || 'a delivery partner';
+      Alert.alert(
+        '⚠️ Rider Assigned',
+        `This order is currently assigned to ${riderName}. Changing the status may cause confusion for the rider.\n\nAre you sure you want to proceed?`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Proceed Anyway',
+            style: 'destructive',
+            onPress: () => updateOrderStatus(orderId, newStatus, true),
+          },
+        ]
+      );
+      return;
+    }
+
     try {
       setUpdatingStatus(orderId);
       const response = await api.updateAdminOrderStatus(orderId, newStatus);

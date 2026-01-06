@@ -8,7 +8,7 @@ interface User {
   name: string;
   email: string;
   phone?: string;
-  role: 'user' | 'admin' | 'restaurant';
+  role: 'user' | 'admin' | 'restaurant' | 'delivery';
 }
 
 interface AuthContextType {
@@ -17,7 +17,7 @@ interface AuthContextType {
   token: string | null;
   login: (email: string, password: string) => Promise<{ success: boolean; message?: string; data?: any }>;
   logout: () => void;
-  register: (userData: { name: string; email: string; password: string; phone?: string }) => Promise<{ success: boolean; message?: string }>;
+  register: (userData: { name: string; email: string; password: string; phone?: string; role?: 'user' | 'delivery' }) => Promise<{ success: boolean; message?: string }>;
   forgotPassword: (email: string) => Promise<{ success: boolean; message?: string }>;
   resetPassword: (token: string, newPassword: string) => Promise<{ success: boolean; message?: string }>;
   verifyResetToken: (token: string) => Promise<{ success: boolean; message?: string }>;
@@ -163,7 +163,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const register = async (userData: { name: string; email: string; password: string; phone?: string }) => {
+  const register = async (userData: { name: string; email: string; password: string; phone?: string; role?: 'user' | 'delivery' }) => {
     try {
       setLoading(true);
       const response = await api.register(userData);

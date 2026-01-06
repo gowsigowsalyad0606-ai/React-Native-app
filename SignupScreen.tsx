@@ -34,6 +34,7 @@ const SignupScreen: React.FC<SignupScreenProps> = ({ navigation }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [role, setRole] = useState<'user' | 'delivery'>('user');
 
   // Validation errors
   const [nameError, setNameError] = useState('');
@@ -180,7 +181,13 @@ const SignupScreen: React.FC<SignupScreenProps> = ({ navigation }) => {
 
     if (hasError) return;
 
-    const result = await register({ name, email, password, phone: phone || undefined });
+    const result = await register({
+      name,
+      email,
+      password,
+      phone: phone || undefined,
+      role
+    });
 
     if (result.success) {
       Alert.alert(
@@ -239,6 +246,29 @@ const SignupScreen: React.FC<SignupScreenProps> = ({ navigation }) => {
                 { opacity: fadeAnim },
               ]}
             >
+              {/* Role Selection */}
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Register as</Text>
+                <View style={styles.roleContainer}>
+                  <TouchableOpacity
+                    style={[styles.roleButton, role === 'user' && styles.roleButtonActive]}
+                    onPress={() => setRole('user')}
+                  >
+                    <Text style={[styles.roleButtonText, role === 'user' && styles.roleButtonTextActive]}>
+                      😋 Customer
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.roleButton, role === 'delivery' && styles.roleButtonActive]}
+                    onPress={() => setRole('delivery')}
+                  >
+                    <Text style={[styles.roleButtonText, role === 'delivery' && styles.roleButtonTextActive]}>
+                      🛵 Rider
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
               {/* Name Input */}
               <View style={styles.inputContainer}>
                 <Text style={styles.label}>Full Name</Text>
@@ -490,6 +520,31 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 20,
     elevation: 15,
+  },
+  roleContainer: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  roleButton: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#E0E0E0',
+    alignItems: 'center',
+    backgroundColor: '#F9F9F9',
+  },
+  roleButtonActive: {
+    borderColor: '#FF7A00',
+    backgroundColor: '#FFF5E6',
+  },
+  roleButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#666',
+  },
+  roleButtonTextActive: {
+    color: '#FF7A00',
   },
   inputContainer: {
     marginBottom: 16,

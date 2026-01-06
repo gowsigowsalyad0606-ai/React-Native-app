@@ -31,7 +31,7 @@ interface OrderSummaryProps {
 
 const OrderSummary: React.FC<OrderSummaryProps> = ({ navigation, route }) => {
   const { restaurantName, items, total } = route.params;
-  const { loading, appliedOffer, availableOffers, applyOffer, removeOffer } = useCart();
+  const { loading, appliedOffer, availableOffers, applyOffer, removeOffer, clearCart } = useCart();
   const [loadingOrder, setLoading] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'card' | 'upi' | 'cash'>('card');
 
@@ -122,7 +122,10 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({ navigation, route }) => {
         // COD Flow - nothing to do with Stripe
       }
 
-      // 6. Final success UI
+      // Clear the cart after successful order
+      clearCart();
+
+      // Final success UI
       Alert.alert(
         '🎉 Order Successful!',
         selectedPaymentMethod === 'cash'

@@ -14,6 +14,8 @@ import Menu from './Menu';
 import Cart from './Cart';
 import OrderSummary from './OrderSummary';
 import OrderTracking from './OrderTracking';
+import UserOrderHistory from './UserOrderHistory';
+import ActiveOrders from './ActiveOrders';
 import ProfileScreen from './ProfileScreen';
 import AdminDashboard from './AdminDashboard';
 import AdminCategories from './AdminCategories';
@@ -32,6 +34,9 @@ import RestaurantOrders from './RestaurantOrders';
 import RestaurantStats from './RestaurantStats';
 import RestaurantSettings from './RestaurantSettings';
 import PartnerRegistrationScreen from './PartnerRegistrationScreen';
+import DeliveryDashboard from './DeliveryDashboard';
+import DeliveryOrders from './DeliveryOrders';
+import DeliveryHistory from './DeliveryHistory';
 import ProtectedRoute from './ProtectedRoute';
 
 // Type definitions for all screens
@@ -47,6 +52,8 @@ export type MainStackParamList = {
   Cart: undefined;
   OrderSummary: { restaurantName: string; items: any[]; total: number };
   OrderTracking: { orderId: string };
+  UserOrderHistory: undefined;
+  ActiveOrders: undefined;
   Profile: undefined;
   PartnerRegistration: undefined;
 };
@@ -74,10 +81,18 @@ export type RestaurantStackParamList = {
   RestaurantSettings: undefined;
 };
 
+export type DeliveryStackParamList = {
+  DeliveryDashboard: undefined;
+  DeliveryOrders: { tab?: 'available' | 'tasks' };
+  DeliveryHistory: undefined;
+  Profile: undefined;
+};
+
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const MainStack = createNativeStackNavigator<MainStackParamList>();
 const AdminStack = createNativeStackNavigator<AdminStackParamList>();
 const RestaurantStack = createNativeStackNavigator<RestaurantStackParamList>();
+const DeliveryStack = createNativeStackNavigator<DeliveryStackParamList>();
 
 // Cart Header Button Component
 const CartHeaderButton = ({ navigation, cartItemCount }: { navigation: any; cartItemCount: number }) => (
@@ -215,6 +230,20 @@ function MainNavigator() {
         }}
       />
       <MainStack.Screen
+        name="UserOrderHistory"
+        component={UserOrderHistory}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <MainStack.Screen
+        name="ActiveOrders"
+        component={ActiveOrders}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <MainStack.Screen
         name="Profile"
         component={ProfileScreen}
         options={{
@@ -329,6 +358,35 @@ function RestaurantNavigator() {
   );
 }
 
+// Delivery Navigator
+function DeliveryNavigator() {
+  return (
+    <DeliveryStack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: 'slide_from_right',
+      }}
+    >
+      <DeliveryStack.Screen
+        name="DeliveryDashboard"
+        component={DeliveryDashboard}
+      />
+      <DeliveryStack.Screen
+        name="DeliveryOrders"
+        component={DeliveryOrders}
+      />
+      <DeliveryStack.Screen
+        name="DeliveryHistory"
+        component={DeliveryHistory}
+      />
+      <DeliveryStack.Screen
+        name="Profile"
+        component={ProfileScreen}
+      />
+    </DeliveryStack.Navigator>
+  );
+}
+
 // Main App Navigator
 export default function AppNavigator() {
   const { isAuthenticated, user, loading } = useAuth();
@@ -351,6 +409,10 @@ export default function AppNavigator() {
 
             if (user?.role === 'restaurant') {
               return <RestaurantNavigator />;
+            }
+
+            if (user?.role === 'delivery') {
+              return <DeliveryNavigator />;
             }
 
             return <MainNavigator />;

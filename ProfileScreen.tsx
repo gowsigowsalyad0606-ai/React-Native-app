@@ -37,6 +37,8 @@ type RootStackParamList = {
     RestaurantList: undefined;
     Profile: undefined;
     PartnerRegistration: undefined;
+    DeliveryHistory: undefined;
+    UserOrderHistory: undefined;
 };
 
 interface ProfileScreenProps {
@@ -58,8 +60,8 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
     const { theme, themeName, setTheme, availableThemes } = useTheme();
 
     const [profile, setProfile] = useState<UserProfile>({
-        name: user?.name || '',
-        email: user?.email || '',
+        name: '',
+        email: '',
         phone: '',
         address: '',
         profileImage: '',
@@ -93,14 +95,26 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                 useNativeDriver: true,
             }),
         ]).start();
-    }, []);
+    }, [user]); // Re-load when user changes
 
     const loadProfile = async () => {
         try {
+            // Start with user context data
+            const baseProfile: UserProfile = {
+                name: user?.name || '',
+                email: user?.email || '',
+                phone: (user as any)?.phone || '',
+                address: (user as any)?.addresses?.[0]?.street || '',
+                profileImage: (user as any)?.profileImage || '',
+            };
+
+            // Merge with any saved profile data
             const savedProfile = await AsyncStorage.getItem(PROFILE_STORAGE_KEY);
             if (savedProfile) {
                 const parsed = JSON.parse(savedProfile);
-                setProfile({ ...profile, ...parsed });
+                setProfile({ ...baseProfile, ...parsed });
+            } else {
+                setProfile(baseProfile);
             }
 
             // Load preferences
@@ -475,7 +489,26 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
 
                         <TouchableOpacity
                             style={styles.menuItem}
-                            onPress={() => Alert.alert('Orders', 'View order history')}
+                            onPress={() => navigation.navigate('ActiveOrders' as any)}
+                        >
+                            <View style={styles.menuItemLeft}>
+                                <View style={[styles.menuIcon, { backgroundColor: '#FFEBEE' }]}>
+                                    <Text>🚚</Text>
+                                </View>
+                                <Text style={styles.menuItemText}>Track Active Orders</Text>
+                            </View>
+                            <Text style={styles.chevron}>›</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={styles.menuItem}
+                            onPress={() => {
+                                if (user?.role === 'delivery') {
+                                    navigation.navigate('DeliveryHistory');
+                                } else {
+                                    navigation.navigate('UserOrderHistory');
+                                }
+                            }}
                         >
                             <View style={styles.menuItemLeft}>
                                 <View style={[styles.menuIcon, { backgroundColor: '#E8F6F3' }]}>

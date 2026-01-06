@@ -227,7 +227,7 @@ const AdminCategories: React.FC<AdminCategoriesProps> = ({ navigation }) => {
             <Text style={styles.modalTitle}>
               {editingCategory ? 'Edit Category' : 'Add Category'}
             </Text>
-            
+
             <View style={styles.formGroup}>
               <Text style={styles.label}>Category Name *</Text>
               <TextInput

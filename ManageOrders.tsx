@@ -68,7 +68,8 @@ const ManageOrders: React.FC<ManageOrdersProps> = ({ navigation }) => {
     try {
       const response = await api.getMyOrders();
       if (response.success) {
-        setOrders(response.data);
+        const ordersArray = Array.isArray(response.data) ? response.data : (response.data.orders || []);
+        setOrders(ordersArray);
       }
     } catch (error) {
       console.error('Failed to load orders:', error);
@@ -110,8 +111,8 @@ const ManageOrders: React.FC<ManageOrdersProps> = ({ navigation }) => {
     return null;
   };
 
-  const filteredOrders = selectedStatus === 'All' 
-    ? orders 
+  const filteredOrders = selectedStatus === 'All'
+    ? orders
     : orders.filter(order => order.status === selectedStatus);
 
   const renderOrder = ({ item }: { item: Order }) => (
@@ -154,7 +155,7 @@ const ManageOrders: React.FC<ManageOrdersProps> = ({ navigation }) => {
         >
           <Text style={styles.actionButtonText}>View Details</Text>
         </TouchableOpacity>
-        
+
         {getNextStatus(item.status) && (
           <TouchableOpacity
             style={[styles.actionButton, styles.updateButton]}
@@ -233,8 +234,8 @@ const ManageOrders: React.FC<ManageOrdersProps> = ({ navigation }) => {
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
-              {selectedStatus === 'All' 
-                ? 'No orders found' 
+              {selectedStatus === 'All'
+                ? 'No orders found'
                 : `No ${selectedStatus.toLowerCase()} orders found`
               }
             </Text>

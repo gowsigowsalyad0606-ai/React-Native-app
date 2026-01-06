@@ -19,6 +19,7 @@ import { RouteProp } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import api from './src/services/api';
 import { useCart } from './CartContext';
+import { ReviewsList } from './ReviewModal';
 
 const { width } = Dimensions.get('window');
 
@@ -57,6 +58,7 @@ const Menu: React.FC<MenuProps> = ({ navigation, route }) => {
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [addingToCart, setAddingToCart] = useState<string | null>(null);
+  const [restaurant, setRestaurant] = useState<any>(null);
 
   const { addToCart, isItemInCart, getItemQuantity, cartItemCount } = useCart();
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -67,24 +69,30 @@ const Menu: React.FC<MenuProps> = ({ navigation, route }) => {
 
   const fetchMenuItems = async () => {
     try {
-      const response = await api.getMenuItems(restaurantId);
+      // Fetch menu items and restaurant details in parallel
+      const [menuResponse, restaurantResponse] = await Promise.all([
+        api.getMenuItems(restaurantId),
+        api.getRestaurant(restaurantId)
+      ]);
 
-      // Handle API response - no more sample data
-      if (response.success && response.data) {
-        const items = Array.isArray(response.data) ? response.data : [];
-        // Map isAvailable to available for consistency
+      // Handle menu items
+      if (menuResponse.success && menuResponse.data) {
+        const items = Array.isArray(menuResponse.data) ? menuResponse.data : [];
         const mappedItems = items.map((item: any) => ({
           ...item,
           available: item.isAvailable ?? item.available ?? true,
         }));
         setMenuItems(mappedItems);
       } else {
-        // No data from API - show empty list
         setMenuItems([]);
+      }
+
+      // Handle restaurant details
+      if (restaurantResponse.success && restaurantResponse.data) {
+        setRestaurant(restaurantResponse.data);
       }
     } catch (error) {
       console.error('Fetch menu error:', error);
-      // Show empty list on error, no sample data
       setMenuItems([]);
     } finally {
       setLoading(false);
@@ -320,6 +328,17 @@ const Menu: React.FC<MenuProps> = ({ navigation, route }) => {
             <Text style={styles.emptyEmoji}>🍽️</Text>
             <Text style={styles.emptyText}>No items in this category</Text>
           </View>
+        }
+        ListFooterComponent={
+          restaurant && (
+            <View style={styles.reviewsWrapper}>
+              <ReviewsList
+                restaurantId={restaurantId}
+                rating={restaurant.rating || 0}
+                reviewCount={restaurant.reviewCount || 0}
+              />
+            </View>
+          )
         }
       />
 
@@ -791,6 +810,11 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  reviewsWrapper: {
+    marginTop: 20,
+    marginBottom: 100,
+    paddingHorizontal: 10,
   },
 });
 

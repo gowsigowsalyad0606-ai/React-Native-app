@@ -156,7 +156,7 @@ class OffersService {
     const now = new Date();
     const startDate = new Date(offer.startDate);
     const endDate = new Date(offer.endDate);
-    
+
     return offer.isActive && now >= startDate && now <= endDate;
   }
 
@@ -194,7 +194,7 @@ class OffersService {
    */
   static formatOfferText(offer: Offer): string {
     if (offer.type === 'FLAT') {
-      return `$${offer.discountValue.toFixed(2)} OFF`;
+      return `₹${offer.discountValue.toFixed(2)} OFF`;
     } else if (offer.type === 'PERCENTAGE') {
       return `${offer.discountValue}% OFF`;
     }
@@ -206,26 +206,26 @@ class OffersService {
    */
   static getOfferConditions(offer: Offer): string[] {
     const conditions: string[] = [];
-    
+
     if (offer.minOrderAmount) {
-      conditions.push(`Minimum order: $${offer.minOrderAmount.toFixed(2)}`);
+      conditions.push(`Minimum order: ₹${offer.minOrderAmount.toFixed(2)}`);
     }
-    
+
     if (offer.applicableItems && offer.applicableItems.length > 0) {
       conditions.push('Valid on selected items only');
     }
-    
+
     if (offer.applicableCategories && offer.applicableCategories.length > 0) {
       conditions.push(`Valid on: ${offer.applicableCategories.join(', ')}`);
     }
-    
+
     if (offer.maxDiscountAmount) {
-      conditions.push(`Max discount: $${offer.maxDiscountAmount.toFixed(2)}`);
+      conditions.push(`Max discount: ₹${offer.maxDiscountAmount.toFixed(2)}`);
     }
-    
+
     const endDate = new Date(offer.endDate);
     conditions.push(`Expires: ${endDate.toLocaleDateString()}`);
-    
+
     return conditions;
   }
 }

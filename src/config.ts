@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 // Find your IP using: 
 // Windows: ipconfig | findstr IPv4
 // Mac/Linux: ifconfig | grep inet
-const DEVELOPMENT_IP = '192.168.0.112'; // Your computer's actual IP - works over WiFi without adb reverse
+const DEVELOPMENT_IP = '192.168.0.11'; // Your computer's actual IP - works over WiFi without adb reverse
 const EMULATOR_IP = '10.0.2.2'; // Standard for Android Emulator
 
 // Determine the API base URL based on environment
@@ -131,6 +131,7 @@ const Config = {
         { email: 'admin@foodbuddy.com', password: 'admin123', name: 'Admin User', role: 'admin' as const },
         { email: 'user@foodbuddy.com', password: 'user123', name: 'Test User', role: 'user' as const },
         { email: 'partner@foodbuddy.com', password: 'partner123', name: 'Restaurant Partner', role: 'restaurant' as const },
+        { email: 'rider@foodbuddy.com', password: 'rider123', name: 'Delivery Rider', role: 'delivery' as const },
         { email: 'john@example.com', password: 'password', name: 'John Doe', role: 'user' as const },
     ],
 
